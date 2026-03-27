@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FreePay</string>
+    <string name="accessibility_service_description">
+        FreePay uses this service to automatically interact with USSD (*99#) payment dialogs.
+        This allows hands-free, background UPI payments without manual dialer navigation.
+        The service only monitors the phone/dialer app and does not access any other apps or data.
+    </string>
+</resources>

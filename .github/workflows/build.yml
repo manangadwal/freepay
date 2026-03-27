@@ -1,0 +1,93 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches:
+      - "**"
+
+permissions:
+  contents: write
+
+jobs:
+  check-commit:
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+    steps:
+      - name: Check commit message for --build flag
+        id: check
+        run: |
+          if echo "${{ github.event.head_commit.message }}" | grep -q -- '--build'; then
+            echo "should_build=true" >> $GITHUB_OUTPUT
+          else
+            echo "should_build=false" >> $GITHUB_OUTPUT
+          fi
+
+  build:
+    needs: check-commit
+    if: needs.check-commit.outputs.should_build == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk
+
+      - name: Get version tag
+        id: tag
+        run: echo "tag=build-$(date +'%Y%m%d-%H%M%S')-${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: "FreePay APK — ${{ steps.tag.outputs.tag }}"
+          body: |
+            ## 📦 FreePay APK Release
+
+            Built from commit: `${{ github.event.head_commit.message }}`
+            Branch: `${{ github.ref_name }}`
+            SHA: `${{ github.sha }}`
+
+            ---
+
+            ## 📲 How to Install
+
+            Because this app uses an Accessibility Service, Android treats it with extra security. Follow these steps carefully:
+
+            1. **Pause Play Protect** — Open the Play Store → tap your profile icon → Play Protect → tap the settings gear → turn off "Scan apps with Play Protect"
+            2. **Install the APK** — Download and open the APK file to install it
+            3. **Allow restricted permission** — Go to Settings → App List → find FreePay → allow the restricted/special permission prompt
+            4. **Enable Accessibility** — Go to Settings → Accessibility → find FreePay → enable it
+
+            > These steps are required because the app uses an AccessibilityService to automate USSD responses. Android flags this by default.
+
+            ---
+
+            ## ⚠️ Important Warnings & Notes
+
+            - 📶 **2G networks only** — This app uses USSD (*99#) and requires a 2G-capable SIM. No internet needed, but 2G must be supported.
+            - ❌ **Does NOT work on Jio** — Jio does not support USSD-based UPI transactions.
+            - ⚙️ **Manual bank setup required** — Users must dial `*99#` and complete the UPI bank account setup before using the app.
+            - 🤖 **Android only** — iOS is not supported.
+            - ✅ **Tested on** — Multiple Airtel numbers and one Idea number.
+
+          files: build/app/outputs/flutter-apk/app-release.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
