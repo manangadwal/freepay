@@ -1,7 +1,7 @@
 # 💸 FreePay
 
 ![Platform](https://img.shields.io/badge/Platform-Android-green?logo=android)
-![Flutter](https://img.shields.io/badge/Flutter-Framework-blue?logo=flutter)
+![Flutter](https://img.shields.io/badge/Flutter-3.32.0-blue?logo=flutter)
 ![Network](https://img.shields.io/badge/Network-2G%20Only-orange)
 ![Status](https://img.shields.io/badge/Status-Active-brightgreen)
 
@@ -68,6 +68,8 @@ Because this app uses an Accessibility Service, Android treats it with extra sec
 ---
 
 ## 🚀 Getting Started
+
+**Flutter SDK:** 3.32.0
 
 ```bash
 flutter pub get
